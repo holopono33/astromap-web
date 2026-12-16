@@ -1,40 +1,17 @@
-// スライム占い〜あなたのパワースポット診断〜。誕生日だけ入れると、太陽の担当スライムが「運命の天体」を
-// 発表し、さらに「もう1枚引く」でカードを増やしていけるタロット風の簡易モード。本格的な40本ライン選択・
-// 地図操作は AdvancedMap 側に残し、こちらは最初の一歩を気軽に楽しんでもらうための入り口。
+// スライム占い〜あなたのパワースポット診断〜。誕生日だけ入れると、10天体ぶんの「導きのカード」が
+// 一斉にくるくる回って現れる。本格的な40本ライン選択・地図操作は AdvancedMap 側に残し、こちらは最初の
+// 一歩を気軽に楽しんでもらうための入り口。
 import { useMemo, useState } from "react";
 import { computeAstroMapLines } from "./engine/astroMapCalculator";
 import { bestPowerSpotForPlanet, PowerSpotResult } from "./engine/powerSpotPicker";
-import {
-  ALL_PLANETS,
-  ASTRO_LINE_TYPE_LABEL,
-  BirthProfile,
-  PLANET_GLYPH,
-  PLANET_JAPANESE_NAME,
-  Planet,
-  characterAssetPath,
-  slimeCharacterFor,
-} from "./model/models";
-import { LINE_READING, LINE_TYPE_EMOJI } from "./data/lineReading";
+import { ASTRO_LINE_TYPE_LABEL, BirthProfile, PLANET_GLYPH, PLANET_JAPANESE_NAME, Planet } from "./model/models";
+import { DESTINY_THEME_TAG, LINE_READING_DETAIL } from "./data/destinyCardContent";
 
 type Phase = "input" | "shuffling" | "revealed";
 
-interface Card {
+interface DestinyCard {
   planet: Planet;
   spot: PowerSpotResult;
-  mood: "confident" | "surprised" | "dreamy" | "serious";
-}
-
-const MOODS: Card["mood"][] = ["confident", "surprised", "dreamy", "serious"];
-
-const MOOD_LABEL: Record<Card["mood"], string> = {
-  confident: "ドヤ顔",
-  surprised: "びっくり",
-  dreamy: "うっとり",
-  serious: "真剣",
-};
-
-function pickMood(seed: number): Card["mood"] {
-  return MOODS[seed % MOODS.length];
 }
 
 export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) {
@@ -47,7 +24,7 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
   const [showTimeDetail, setShowTimeDetail] = useState(false);
 
   const [phase, setPhase] = useState<Phase>("input");
-  const [cards, setCards] = useState<Card[]>([]);
+  const [cards, setCards] = useState<DestinyCard[]>([]);
 
   const profile: BirthProfile = useMemo(
     () => ({
@@ -67,31 +44,22 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
     [year, month, day, hour, minute, utcOffsetHours, showTimeDetail],
   );
 
-  function drawCard(planet: Planet, moodSeed: number) {
-    const lines = computeAstroMapLines(profile);
-    const line = lines.find((l) => l.planet === planet)!;
-    const spot = bestPowerSpotForPlanet(line);
-    return { planet, spot, mood: pickMood(moodSeed) };
-  }
-
   function startFortune() {
     setPhase("shuffling");
     window.setTimeout(() => {
-      setCards([drawCard(Planet.SUN, 0)]);
+      const lines = computeAstroMapLines(profile);
+      setCards(lines.map((line) => ({ planet: line.planet, spot: bestPowerSpotForPlanet(line) })));
       setPhase("revealed");
     }, 1200);
-  }
-
-  function drawAnother() {
-    const remaining = ALL_PLANETS.filter((p) => !cards.some((c) => c.planet === p));
-    if (remaining.length === 0) return;
-    const next = remaining[Math.floor(Math.random() * remaining.length)];
-    setCards((prev) => [...prev, drawCard(next, prev.length)]);
   }
 
   function reset() {
     setPhase("input");
     setCards([]);
+  }
+
+  if (phase === "revealed") {
+    return <DestinyGrid cards={cards} onReset={reset} onOpenAdvanced={onOpenAdvanced} />;
   }
 
   return (
@@ -150,23 +118,6 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
         </div>
       )}
 
-      {phase === "revealed" && (
-        <div className="stack">
-          {cards.map((card, i) => (
-            <FortuneCard key={card.planet} card={card} isNewest={i === cards.length - 1} />
-          ))}
-
-          {cards.length < ALL_PLANETS.length && (
-            <button className="btn btn-primary" onClick={drawAnother}>
-              🃏 もう1枚引く
-            </button>
-          )}
-          <button className="btn-plain" onClick={reset} style={{ alignSelf: "center" }}>
-            もう一度最初から占う
-          </button>
-        </div>
-      )}
-
       <button className="btn" onClick={onOpenAdvanced}>
         🗺️ 本格的な地図モードを見る（全40本のライン）
       </button>
@@ -179,27 +130,51 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
   );
 }
 
-function FortuneCard({ card, isNewest }: { card: Card; isNewest: boolean }) {
-  const portrait = slimeCharacterFor(card.planet);
-  const reading = LINE_READING[card.planet][card.spot.type];
+/** 占い結果：10天体ぶんの「導きのカード」をダーク×ゴールドのステージ画面で一斉に見せる。 */
+function DestinyGrid({ cards, onReset, onOpenAdvanced }: { cards: DestinyCard[]; onReset: () => void; onOpenAdvanced: () => void }) {
   return (
-    <div className={`fortune-card ${isNewest ? "fortune-card-in" : ""}`}>
-      <div className={`fortune-portrait-wrap mood-${card.mood}`}>
-        <img src={characterAssetPath(portrait)} alt="" className="fortune-portrait" />
-        <span className="fortune-sparkle fortune-sparkle-a">✦</span>
-        <span className="fortune-sparkle fortune-sparkle-b">✧</span>
+    <div className="destiny-stage">
+      <div className="destiny-header">
+        <p className="destiny-eyebrow">YOUR DESTINY</p>
+        <h1 className="destiny-title">{cards.length}枚の導きのカード</h1>
+        <p className="destiny-caption">あなたの生年月日から導かれたパワースポット</p>
       </div>
-      <p className="fortune-mood-tag">{MOOD_LABEL[card.mood]}</p>
-      <h2 className="fortune-planet-title">
-        {PLANET_GLYPH[card.planet]} {PLANET_JAPANESE_NAME[card.planet]}のパワースポット
-      </h2>
-      <p className="fortune-place">
-        {LINE_TYPE_EMOJI[card.spot.type]} {card.spot.placeName}
-        <span className="caption" style={{ marginLeft: 6 }}>
-          （{ASTRO_LINE_TYPE_LABEL[card.spot.type]}線まで約{Math.round(card.spot.distanceKm)}km）
-        </span>
+
+      <div className="destiny-grid">
+        {cards.map((card, i) => (
+          <DestinyCardView key={card.planet} card={card} index={i} />
+        ))}
+      </div>
+
+      <div className="destiny-actions">
+        <button className="btn btn-primary" onClick={onReset}>
+          もう一度占う
+        </button>
+        <button className="btn destiny-btn-outline" onClick={onOpenAdvanced}>
+          🗺️ 本格的な地図モードを見る（全40本のライン）
+        </button>
+      </div>
+      <p className="destiny-footnote">
+        セレスティアルマップ（Android版、Google Play公開中）が使っているパワースポット機能と同じ計算ロジックです。
       </p>
-      <p style={{ marginTop: 8 }}>{reading}</p>
+    </div>
+  );
+}
+
+function DestinyCardView({ card, index }: { card: DestinyCard; index: number }) {
+  const number = String(index + 1).padStart(2, "0");
+  const detail = LINE_READING_DETAIL[card.planet][card.spot.type];
+  return (
+    <div className="destiny-card" style={{ animationDelay: `${index * 0.12}s` }}>
+      <p className="destiny-card-no">CARD {number}</p>
+      <div className="destiny-card-glyph">{PLANET_GLYPH[card.planet]}</div>
+      <h2 className="destiny-card-title">{PLANET_JAPANESE_NAME[card.planet]}の聖地</h2>
+      <p className="destiny-card-tag">{DESTINY_THEME_TAG[card.planet]}</p>
+      <p className="destiny-card-place">{card.spot.placeName}</p>
+      <p className="destiny-card-sub">
+        {ASTRO_LINE_TYPE_LABEL[card.spot.type]}線まで約{Math.round(card.spot.distanceKm)}km
+      </p>
+      <p className="destiny-card-detail">{detail}</p>
     </div>
   );
 }

@@ -402,3 +402,166 @@ button {
     animation: none !important;
   }
 }
+
+/* ---- YOUR DESTINY：占い結果のダーク×ゴールドのカードステージ ---- */
+.destiny-stage {
+  position: relative;
+  left: 50%;
+  right: 50%;
+  margin-left: -50vw;
+  margin-right: -50vw;
+  width: 100vw;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 50% 0%, #1b2347 0%, #0f1430 55%, #0a0d22 100%);
+  padding: calc(40px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-left, 0px))
+    calc(48px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #e8e2c8;
+}
+
+.destiny-header {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.destiny-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  color: #d4af5a;
+  font-weight: 700;
+}
+
+.destiny-title {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  color: #f0d79a;
+  margin-top: 8px;
+  text-wrap: balance;
+}
+
+.destiny-caption {
+  font-size: 0.8rem;
+  color: #a8a0c8;
+  margin-top: 4px;
+}
+
+.destiny-grid {
+  width: 100%;
+  max-width: 640px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 480px) {
+  .destiny-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes destiny-spin-in {
+  0% {
+    opacity: 0;
+    transform: rotateY(200deg) scale(0.55);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+.destiny-card {
+  background: linear-gradient(180deg, #171d3f, #11152e);
+  border: 1px solid rgba(212, 175, 90, 0.45);
+  border-radius: 12px;
+  padding: 18px 14px;
+  text-align: center;
+  perspective: 700px;
+  backface-visibility: hidden;
+  animation: destiny-spin-in 0.75s cubic-bezier(0.22, 0.85, 0.25, 1) both;
+}
+
+.destiny-card-no {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: #d4af5a;
+  font-weight: 700;
+}
+
+.destiny-card-glyph {
+  font-size: 1.8rem;
+  color: #f0d79a;
+  margin: 8px 0 4px;
+}
+
+.destiny-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: #f0d79a;
+}
+
+.destiny-card-tag {
+  font-size: 0.75rem;
+  color: #a8a0c8;
+  margin-top: 2px;
+}
+
+.destiny-card-place {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 10px;
+}
+
+.destiny-card-sub {
+  font-size: 0.68rem;
+  color: #8a84ab;
+  margin-top: 2px;
+}
+
+.destiny-card-detail {
+  font-size: 0.78rem;
+  color: #cfc9e8;
+  margin-top: 10px;
+  line-height: 1.7;
+  text-align: left;
+}
+
+.destiny-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 28px;
+}
+
+.destiny-btn-outline {
+  background: transparent;
+  border: 1px solid rgba(212, 175, 90, 0.5);
+  color: #f0d79a;
+}
+
+.destiny-btn-outline:hover {
+  background: rgba(212, 175, 90, 0.12);
+}
+
+.destiny-footnote {
+  font-size: 0.68rem;
+  color: #7a76a0;
+  text-align: center;
+  margin-top: 16px;
+  max-width: 420px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destiny-card {
+    animation: none !important;
+  }
+}
