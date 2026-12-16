@@ -3,6 +3,6 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/astromap-web/',
+  base: process.env.DEPLOY_TARGET === 'cloudflare' ? '/' : '/astromap-web/',
   plugins: [react()],
 })
