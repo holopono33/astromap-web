@@ -1,11 +1,11 @@
-/* アンティーク天文書調の配色（セピア × 金 × パーチメント）。iOS版 AppTheme.swift / Android版 Theme.kt と同値。 */
+/* ダークネイビー × ゴールドの配色（TOP/占い結果/本格モードで統一）。 */
 :root {
-  --ink: #3d2e1c;
-  --ink-secondary: #70604a;
-  --gold: #b38c42;
-  --parchment: #f3ebd9;
-  --card: rgba(250, 245, 230, 0.82);
-  --card-border: rgba(179, 140, 66, 0.45);
+  --ink: #e8e2c8;
+  --ink-secondary: #a8a0c8;
+  --gold: #d4af5a;
+  --parchment: #11152e;
+  --card: #171d3f;
+  --card-border: rgba(212, 175, 90, 0.45);
   --big-three-accent: #454c85;
   --generational-accent: #336b66;
   --moon-accent: #d19e15;
@@ -29,9 +29,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   color: var(--ink);
-  background: var(--parchment);
-  background-image: radial-gradient(circle at 20% 10%, rgba(179, 140, 66, 0.08), transparent 55%),
-    radial-gradient(circle at 85% 90%, rgba(179, 140, 66, 0.06), transparent 50%);
+  background: radial-gradient(circle at 50% 0%, #1b2347 0%, #0f1430 55%, #0a0d22 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
@@ -81,7 +79,7 @@ button {
   border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 14px 16px;
-  box-shadow: 0 1px 3px rgba(61, 46, 28, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .page-header {
@@ -172,17 +170,17 @@ button {
 }
 
 .btn:hover {
-  background: rgba(179, 140, 66, 0.15);
+  background: rgba(212, 175, 90, 0.15);
 }
 
 .btn-primary {
   background: var(--gold);
-  color: #fff;
+  color: #171d3f;
   border-color: var(--gold);
 }
 
 .btn-primary:hover {
-  background: #9e7936;
+  background: #c49a3f;
 }
 
 .btn-plain {
@@ -221,8 +219,34 @@ button {
   flex: 1;
 }
 
-/* ---- スライム占い（タロット風モード）：TOP/シャッフル画面もダーク×ゴールドで統一 ---- */
+/* ---- スライム占い（タロット風モード）：TOPもページをスクロールさせない固定ステージ ---- */
 .fortune-dark-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 50% 0%, #1b2347 0%, #0f1430 55%, #0a0d22 100%);
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-left, 0px))
+    calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+
+.fortune-shell {
+  padding-top: 8px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 100%;
+  margin: 0 auto;
+  overflow-y: auto;
+}
+
+/* ---- アストロマップ「あなたのパワースポット」（本格モード）：同じダーク×ゴールドだが通常スクロール ---- */
+.advanced-dark-stage {
   position: relative;
   left: 50%;
   right: 50%;
@@ -231,27 +255,15 @@ button {
   width: 100vw;
   min-height: 100vh;
   min-height: 100dvh;
-  margin-top: calc(-16px - env(safe-area-inset-top, 0px));
   box-sizing: border-box;
   background: radial-gradient(circle at 50% 0%, #1b2347 0%, #0f1430 55%, #0a0d22 100%);
-  padding: calc(24px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-left, 0px))
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-left, 0px))
     calc(32px + env(safe-area-inset-bottom, 0px));
-  display: flex;
-  flex-direction: column;
-  color: #e8e2c8;
-
-  /* このステージ配下では共通トークンをダーク配色に差し替える（inline style の var() も連動） */
-  --ink: #e8e2c8;
-  --ink-secondary: #a8a0c8;
-  --gold: #d4af5a;
-  --card: #171d3f;
-  --card-border: rgba(212, 175, 90, 0.45);
 }
 
-.fortune-shell {
-  padding-top: 8px;
+.advanced-dark-stage .stack {
   width: 100%;
-  max-width: 480px;
+  max-width: 640px;
   margin: 0 auto;
 }
 

@@ -17,7 +17,7 @@ export function BottomSheet({ onClose, children }: { onClose: () => void; childr
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(61, 46, 28, 0.35)",
+        background: "rgba(5, 6, 16, 0.65)",
         display: "flex",
         alignItems: "flex-end",
         justifyContent: "center",
@@ -35,7 +35,7 @@ export function BottomSheet({ onClose, children }: { onClose: () => void; childr
           borderTop: "1px solid var(--card-border)",
           borderRadius: "16px 16px 0 0",
           padding: "20px 20px calc(20px + env(safe-area-inset-bottom, 0px))",
-          boxShadow: "0 -4px 20px rgba(61,46,28,0.2)",
+          boxShadow: "0 -4px 20px rgba(0,0,0,0.4)",
         }}
         onClick={(e) => e.stopPropagation()}
       >

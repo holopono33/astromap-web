@@ -121,12 +121,12 @@ export function AdvancedMap({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <>
+    <div className="advanced-dark-stage">
       <div className="stack">
         <button onClick={onBack} className="btn btn-plain" style={{ alignSelf: "flex-start" }}>
-            ‹ 占いモードへ戻る
+            ‹ パワースポット診断へ戻る
           </button>
-          <PageHeader portrait={CharacterPortrait.SEBEK} title="アストロマップ（本格モード）" />
+          <PageHeader portrait={CharacterPortrait.SEBEK} title="あなたのパワースポット" />
           <p className="caption">
             生まれた瞬間の星の配置を、世界地図の上に線として描き出すよ。太陽・月・水星〜冥王星が、地球上のどこで南中・北中（MC/IC）するか、
             どこで昇る・沈む（ASC/DSC）かを教えてくれる、アストロカートグラフィーっていう技法だよ。出生地の入力はいらなくて、生まれた日時だけでOK。
@@ -243,7 +243,7 @@ export function AdvancedMap({ onBack }: { onBack: () => void }) {
                       gap: 10,
                       padding: "8px 10px",
                       borderRadius: 10,
-                      background: selectedThemeId === theme.id ? "rgba(179,140,66,0.22)" : "transparent",
+                      background: selectedThemeId === theme.id ? "rgba(212,175,90,0.22)" : "transparent",
                       border: selectedThemeId === theme.id ? "1.2px solid var(--card-border)" : "1.2px solid transparent",
                     }}
                   >
@@ -269,7 +269,7 @@ export function AdvancedMap({ onBack }: { onBack: () => void }) {
           <CrossingPointDetail point={selectedCrossingPoint} />
         </BottomSheet>
       )}
-    </>
+    </div>
   );
 }
 

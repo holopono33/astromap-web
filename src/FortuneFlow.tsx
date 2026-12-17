@@ -1,6 +1,7 @@
-// スライム占い〜あなたのパワースポット診断〜。誕生日だけ入れると、10天体ぶんの「導きのカード」が
-// 一斉にくるくる回って現れる。本格的な40本ライン選択・地図操作は AdvancedMap 側に残し、こちらは最初の
-// 一歩を気軽に楽しんでもらうための入り口。
+// パワースポット診断〜アストロカートグラフィー〜。誕生日だけ入れると、10天体ぶんの「導きのカード」が
+// 一斉にくるくる回って現れる。本格的な40本ライン選択・地図操作は AdvancedMap（あなたのパワースポット）
+// 側に残し、こちらは最初の一歩を気軽に楽しんでもらうための入り口。TOP/結果画面とも、ページ自体はスクロール
+// させない固定ステージとして表示する。
 import { useEffect, useMemo, useState } from "react";
 import { computeAstroMapLines } from "./engine/astroMapCalculator";
 import { bestPowerSpotForPlanet, PowerSpotResult } from "./engine/powerSpotPicker";
@@ -58,6 +59,18 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
     setCards([]);
   }
 
+  useEffect(() => {
+    const html = document.documentElement;
+    const prevHtml = html.style.overflow;
+    const prevBody = document.body.style.overflow;
+    html.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prevHtml;
+      document.body.style.overflow = prevBody;
+    };
+  }, []);
+
   if (phase === "revealed") {
     return <DestinyGrid cards={cards} onReset={reset} onOpenAdvanced={onOpenAdvanced} />;
   }
@@ -67,8 +80,8 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
     <div className="stack fortune-shell">
       <div className="fortune-title">
         <p className="eyebrow">SLIME FORTUNE</p>
-        <h1>スライム占い</h1>
-        <p className="caption">あなたのパワースポット診断</p>
+        <h1>パワースポット診断</h1>
+        <p className="caption">～アストロカートグラフィー～</p>
       </div>
 
       {phase === "input" && (
@@ -104,10 +117,10 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
               </div>
             </div>
           )}
-          {!showTimeDetail && <p className="caption" style={{ marginTop: 8 }}>※時刻がわからなくても大丈夫。正午生まれとして占うよ。</p>}
+          {!showTimeDetail && <p className="caption" style={{ marginTop: 8 }}>※時刻がわからなくても大丈夫。正午生まれとして診断するよ。</p>}
 
           <button className="btn btn-primary fortune-start-btn" onClick={startFortune} style={{ marginTop: 16, width: "100%" }}>
-            🔮 占ってもらう
+            🔮 診断する
           </button>
         </div>
       )}
@@ -115,12 +128,12 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
       {phase === "shuffling" && (
         <div className="fortune-shuffle">
           <div className="fortune-shuffle-glow" />
-          <p className="caption" style={{ marginTop: 14 }}>スライムたちが占っているよ…</p>
+          <p className="caption" style={{ marginTop: 14 }}>スライムたちが診断しているよ…</p>
         </div>
       )}
 
       <button className="btn" onClick={onOpenAdvanced}>
-        🗺️ 本格的な地図モードを見る（全40本のライン）
+        🗺️ あなたのパワースポットを見る（全40本のライン）
       </button>
 
       <p className="caption" style={{ textAlign: "center", paddingBottom: 8 }}>
@@ -135,18 +148,6 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
 /** 占い結果：10天体ぶんの「導きのカード」を5×2の固定ステージに一斉に見せる（ページはスクロールしない）。 */
 function DestinyGrid({ cards, onReset, onOpenAdvanced }: { cards: DestinyCard[]; onReset: () => void; onOpenAdvanced: () => void }) {
   const [selected, setSelected] = useState<DestinyCard | null>(null);
-
-  useEffect(() => {
-    const html = document.documentElement;
-    const prevHtml = html.style.overflow;
-    const prevBody = document.body.style.overflow;
-    html.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = prevHtml;
-      document.body.style.overflow = prevBody;
-    };
-  }, []);
 
   return (
     <div className="destiny-stage">
@@ -163,10 +164,10 @@ function DestinyGrid({ cards, onReset, onOpenAdvanced }: { cards: DestinyCard[];
 
       <div className="destiny-actions">
         <button className="btn btn-primary destiny-btn-sm" onClick={onReset}>
-          もう一度占う
+          もう一度診断する
         </button>
         <button className="btn destiny-btn-outline destiny-btn-sm" onClick={onOpenAdvanced}>
-          🗺️ 本格モードを見る
+          🗺️ あなたのパワースポットを見る
         </button>
       </div>
       <p className="destiny-footnote">タップするとくわしい解説が読めるよ</p>
