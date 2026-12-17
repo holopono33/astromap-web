@@ -1,7 +1,7 @@
 // スライム占い〜あなたのパワースポット診断〜。誕生日だけ入れると、10天体ぶんの「導きのカード」が
 // 一斉にくるくる回って現れる。本格的な40本ライン選択・地図操作は AdvancedMap 側に残し、こちらは最初の
 // 一歩を気軽に楽しんでもらうための入り口。
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { computeAstroMapLines } from "./engine/astroMapCalculator";
 import { bestPowerSpotForPlanet, PowerSpotResult } from "./engine/powerSpotPicker";
 import { ASTRO_LINE_TYPE_LABEL, BirthProfile, PLANET_GLYPH, PLANET_JAPANESE_NAME, Planet } from "./model/models";
@@ -63,6 +63,7 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
   }
 
   return (
+    <div className="fortune-dark-stage">
     <div className="stack fortune-shell">
       <div className="fortune-title">
         <p className="eyebrow">SLIME FORTUNE</p>
@@ -127,54 +128,86 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
         パワースポット機能と同じ計算ロジックです。
       </p>
     </div>
+    </div>
   );
 }
 
-/** 占い結果：10天体ぶんの「導きのカード」をダーク×ゴールドのステージ画面で一斉に見せる。 */
+/** 占い結果：10天体ぶんの「導きのカード」を5×2の固定ステージに一斉に見せる（ページはスクロールしない）。 */
 function DestinyGrid({ cards, onReset, onOpenAdvanced }: { cards: DestinyCard[]; onReset: () => void; onOpenAdvanced: () => void }) {
+  const [selected, setSelected] = useState<DestinyCard | null>(null);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const prevHtml = html.style.overflow;
+    const prevBody = document.body.style.overflow;
+    html.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prevHtml;
+      document.body.style.overflow = prevBody;
+    };
+  }, []);
+
   return (
     <div className="destiny-stage">
       <div className="destiny-header">
         <p className="destiny-eyebrow">YOUR DESTINY</p>
         <h1 className="destiny-title">{cards.length}枚の導きのカード</h1>
-        <p className="destiny-caption">あなたの生年月日から導かれたパワースポット</p>
       </div>
 
       <div className="destiny-grid">
         {cards.map((card, i) => (
-          <DestinyCardView key={card.planet} card={card} index={i} />
+          <DestinyCardView key={card.planet} card={card} index={i} onOpen={() => setSelected(card)} />
         ))}
       </div>
 
       <div className="destiny-actions">
-        <button className="btn btn-primary" onClick={onReset}>
+        <button className="btn btn-primary destiny-btn-sm" onClick={onReset}>
           もう一度占う
         </button>
-        <button className="btn destiny-btn-outline" onClick={onOpenAdvanced}>
-          🗺️ 本格的な地図モードを見る（全40本のライン）
+        <button className="btn destiny-btn-outline destiny-btn-sm" onClick={onOpenAdvanced}>
+          🗺️ 本格モードを見る
         </button>
       </div>
-      <p className="destiny-footnote">
-        セレスティアルマップ（Android版、Google Play公開中）が使っているパワースポット機能と同じ計算ロジックです。
-      </p>
+      <p className="destiny-footnote">タップするとくわしい解説が読めるよ</p>
+
+      {selected && <DestinyDetailSheet card={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }
 
-function DestinyCardView({ card, index }: { card: DestinyCard; index: number }) {
+function DestinyCardView({ card, index, onOpen }: { card: DestinyCard; index: number; onOpen: () => void }) {
   const number = String(index + 1).padStart(2, "0");
-  const detail = LINE_READING_DETAIL[card.planet][card.spot.type];
   return (
-    <div className="destiny-card" style={{ animationDelay: `${index * 0.12}s` }}>
-      <p className="destiny-card-no">CARD {number}</p>
+    <button type="button" className="destiny-card" style={{ animationDelay: `${index * 0.1}s` }} onClick={onOpen}>
+      <p className="destiny-card-no">{number}</p>
       <div className="destiny-card-glyph">{PLANET_GLYPH[card.planet]}</div>
-      <h2 className="destiny-card-title">{PLANET_JAPANESE_NAME[card.planet]}の聖地</h2>
+      <p className="destiny-card-title">{PLANET_JAPANESE_NAME[card.planet]}</p>
       <p className="destiny-card-tag">{DESTINY_THEME_TAG[card.planet]}</p>
       <p className="destiny-card-place">{card.spot.placeName}</p>
-      <p className="destiny-card-sub">
-        {ASTRO_LINE_TYPE_LABEL[card.spot.type]}線まで約{Math.round(card.spot.distanceKm)}km
-      </p>
-      <p className="destiny-card-detail">{detail}</p>
+    </button>
+  );
+}
+
+function DestinyDetailSheet({ card, onClose }: { card: DestinyCard; onClose: () => void }) {
+  const detail = LINE_READING_DETAIL[card.planet][card.spot.type];
+  return (
+    <div className="destiny-sheet-backdrop" onClick={onClose}>
+      <div className="destiny-sheet" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="destiny-sheet-close" onClick={onClose} aria-label="閉じる">
+          ×
+        </button>
+        <div className="destiny-card-glyph">{PLANET_GLYPH[card.planet]}</div>
+        <h2 className="destiny-card-title" style={{ fontSize: "1.2rem" }}>
+          {PLANET_JAPANESE_NAME[card.planet]}の聖地
+        </h2>
+        <p className="destiny-card-tag">{DESTINY_THEME_TAG[card.planet]}</p>
+        <p className="destiny-card-place">{card.spot.placeName}</p>
+        <p className="destiny-card-sub">
+          {ASTRO_LINE_TYPE_LABEL[card.spot.type]}線まで約{Math.round(card.spot.distanceKm)}km
+        </p>
+        <p className="destiny-card-detail">{detail}</p>
+      </div>
     </div>
   );
 }
