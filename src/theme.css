@@ -482,6 +482,13 @@ button {
   text-wrap: balance;
 }
 
+.destiny-tap-hint {
+  font-family: var(--font-sans);
+  font-size: clamp(0.6rem, 1.6vw, 0.8rem);
+  color: #a8a0c8;
+  font-weight: 400;
+}
+
 .destiny-caption {
   font-size: 0.8rem;
   color: #a8a0c8;
@@ -500,6 +507,15 @@ button {
   margin: 6px 0;
 }
 
+/* スマホ幅では5列×2段だとカードが細すぎるので、2列×5段に組み替える */
+@media (max-width: 640px) {
+  .destiny-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    max-width: 420px;
+  }
+}
+
 @keyframes destiny-spin-in {
   0% {
     opacity: 0;
@@ -514,29 +530,55 @@ button {
   }
 }
 
+/* カード1枚＝タップでくるっと回って裏面（詳しい解説）を見せるフリップカード */
+.destiny-card-flip {
+  min-width: 0;
+  min-height: 0;
+  perspective: 900px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: destiny-spin-in 0.75s cubic-bezier(0.22, 0.85, 0.25, 1) both;
+}
+
+.destiny-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.4, 0.15, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.destiny-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
 .destiny-card {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 0;
-  min-height: 0;
   overflow: hidden;
   background: linear-gradient(180deg, #171d3f, #11152e);
   border: 1px solid rgba(212, 175, 90, 0.45);
   border-radius: clamp(6px, 1.4vw, 12px);
   padding: clamp(4px, 2vw, 12px) clamp(2px, 1.2vw, 8px);
   text-align: center;
-  font: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  perspective: 700px;
   backface-visibility: hidden;
-  animation: destiny-spin-in 0.75s cubic-bezier(0.22, 0.85, 0.25, 1) both;
 }
 
-.destiny-card:hover {
+.destiny-card-flip:hover .destiny-card {
   border-color: rgba(212, 175, 90, 0.8);
+}
+
+.destiny-card-back {
+  transform: rotateY(180deg);
+  justify-content: flex-start;
+  align-items: stretch;
+  text-align: left;
+  overflow-y: auto;
+  gap: 4px;
 }
 
 .destiny-card-no {
@@ -544,6 +586,10 @@ button {
   letter-spacing: 0.1em;
   color: #d4af5a;
   font-weight: 700;
+}
+
+.destiny-card-back .destiny-card-no {
+  text-align: center;
 }
 
 .destiny-card-glyph {
@@ -580,13 +626,14 @@ button {
   font-size: 0.72rem;
   color: #8a84ab;
   margin-top: 2px;
+  text-align: center;
 }
 
 .destiny-card-detail {
-  font-size: 0.85rem;
+  font-size: clamp(0.6rem, 1.6vw, 0.8rem);
   color: #cfc9e8;
-  margin-top: 12px;
-  line-height: 1.75;
+  margin-top: 6px;
+  line-height: 1.6;
   text-align: left;
 }
 
@@ -616,73 +663,12 @@ button {
   background: rgba(212, 175, 90, 0.12);
 }
 
-.destiny-footnote {
-  font-size: 0.66rem;
-  color: #7a76a0;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-/* タップで開く詳細シート（ボトムシート） */
-.destiny-sheet-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: rgba(5, 6, 16, 0.72);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.destiny-sheet {
-  position: relative;
-  width: 100%;
-  max-width: 480px;
-  max-height: 80vh;
-  overflow-y: auto;
-  background: linear-gradient(180deg, #1b2347, #11152e);
-  border: 1px solid rgba(212, 175, 90, 0.45);
-  border-bottom: none;
-  border-radius: 18px 18px 0 0;
-  padding: 28px 22px calc(22px + env(safe-area-inset-bottom, 0px));
-  text-align: center;
-  color: #e8e2c8;
-  animation: destiny-sheet-up 0.28s cubic-bezier(0.22, 0.85, 0.25, 1) both;
-}
-
-@keyframes destiny-sheet-up {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.destiny-sheet-close {
-  position: absolute;
-  top: 10px;
-  right: 14px;
-  background: none;
-  border: none;
-  color: #a8a0c8;
-  font-size: 1.4rem;
-  line-height: 1;
-  cursor: pointer;
-  padding: 6px;
-}
-
-@media (max-height: 640px) {
-  .destiny-footnote {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .destiny-card,
-  .destiny-sheet {
+  .destiny-card-flip {
     animation: none !important;
+  }
+
+  .destiny-card-inner {
+    transition: none !important;
   }
 }

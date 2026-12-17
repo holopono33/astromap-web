@@ -147,18 +147,18 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
 
 /** 占い結果：10天体ぶんの「導きのカード」を5×2の固定ステージに一斉に見せる（ページはスクロールしない）。 */
 function DestinyGrid({ cards, onReset, onOpenAdvanced }: { cards: DestinyCard[]; onReset: () => void; onOpenAdvanced: () => void }) {
-  const [selected, setSelected] = useState<DestinyCard | null>(null);
-
   return (
     <div className="destiny-stage">
       <div className="destiny-header">
         <p className="destiny-eyebrow">YOUR DESTINY</p>
-        <h1 className="destiny-title">{cards.length}枚の導きのカード</h1>
+        <h1 className="destiny-title">
+          {cards.length}枚の導きのカード <span className="destiny-tap-hint">（カードをタップしてね）</span>
+        </h1>
       </div>
 
       <div className="destiny-grid">
         {cards.map((card, i) => (
-          <DestinyCardView key={card.planet} card={card} index={i} onOpen={() => setSelected(card)} />
+          <DestinyCardView key={card.planet} card={card} index={i} />
         ))}
       </div>
 
@@ -170,44 +170,41 @@ function DestinyGrid({ cards, onReset, onOpenAdvanced }: { cards: DestinyCard[];
           🗺️ あなたのパワースポットを見る
         </button>
       </div>
-      <p className="destiny-footnote">タップするとくわしい解説が読めるよ</p>
-
-      {selected && <DestinyDetailSheet card={selected} onClose={() => setSelected(null)} />}
     </div>
   );
 }
 
-function DestinyCardView({ card, index, onOpen }: { card: DestinyCard; index: number; onOpen: () => void }) {
+/** カードをタップすると、くるっと回って裏面に詳しい解説が出る。 */
+function DestinyCardView({ card, index }: { card: DestinyCard; index: number }) {
+  const [flipped, setFlipped] = useState(false);
   const number = String(index + 1).padStart(2, "0");
-  return (
-    <button type="button" className="destiny-card" style={{ animationDelay: `${index * 0.1}s` }} onClick={onOpen}>
-      <p className="destiny-card-no">{number}</p>
-      <div className="destiny-card-glyph">{PLANET_GLYPH[card.planet]}</div>
-      <p className="destiny-card-title">{PLANET_JAPANESE_NAME[card.planet]}</p>
-      <p className="destiny-card-tag">{DESTINY_THEME_TAG[card.planet]}</p>
-      <p className="destiny-card-place">{card.spot.placeName}</p>
-    </button>
-  );
-}
-
-function DestinyDetailSheet({ card, onClose }: { card: DestinyCard; onClose: () => void }) {
   const detail = LINE_READING_DETAIL[card.planet][card.spot.type];
   return (
-    <div className="destiny-sheet-backdrop" onClick={onClose}>
-      <div className="destiny-sheet" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="destiny-sheet-close" onClick={onClose} aria-label="閉じる">
-          ×
-        </button>
-        <div className="destiny-card-glyph">{PLANET_GLYPH[card.planet]}</div>
-        <h2 className="destiny-card-title" style={{ fontSize: "1.2rem" }}>
-          {PLANET_JAPANESE_NAME[card.planet]}の聖地
-        </h2>
-        <p className="destiny-card-tag">{DESTINY_THEME_TAG[card.planet]}</p>
-        <p className="destiny-card-place">{card.spot.placeName}</p>
-        <p className="destiny-card-sub">
-          {ASTRO_LINE_TYPE_LABEL[card.spot.type]}線まで約{Math.round(card.spot.distanceKm)}km
-        </p>
-        <p className="destiny-card-detail">{detail}</p>
+    <div
+      className="destiny-card-flip"
+      style={{ animationDelay: `${index * 0.1}s` }}
+      onClick={() => setFlipped((v) => !v)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") setFlipped((v) => !v);
+      }}
+    >
+      <div className={`destiny-card-inner${flipped ? " is-flipped" : ""}`}>
+        <div className="destiny-card destiny-card-front">
+          <p className="destiny-card-no">{number}</p>
+          <div className="destiny-card-glyph">{PLANET_GLYPH[card.planet]}</div>
+          <p className="destiny-card-title">{PLANET_JAPANESE_NAME[card.planet]}</p>
+          <p className="destiny-card-tag">{DESTINY_THEME_TAG[card.planet]}</p>
+          <p className="destiny-card-place">{card.spot.placeName}</p>
+        </div>
+        <div className="destiny-card destiny-card-back">
+          <p className="destiny-card-no">{number}　{PLANET_JAPANESE_NAME[card.planet]}の聖地</p>
+          <p className="destiny-card-sub">
+            {ASTRO_LINE_TYPE_LABEL[card.spot.type]}線まで約{Math.round(card.spot.distanceKm)}km
+          </p>
+          <p className="destiny-card-detail">{detail}</p>
+        </div>
       </div>
     </div>
   );
