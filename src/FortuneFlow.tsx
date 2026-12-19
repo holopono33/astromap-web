@@ -25,7 +25,6 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
   const [hour, setHour] = useState(12);
   const [minute, setMinute] = useState(0);
   const [placeIndex, setPlaceIndex] = useState(TOKYO_PLACE_INDEX);
-  const [showTimeDetail, setShowTimeDetail] = useState(false);
 
   const [phase, setPhase] = useState<Phase>("input");
   const [cards, setCards] = useState<DestinyCard[]>([]);
@@ -39,15 +38,15 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
       year,
       month,
       day,
-      birthHour: showTimeDetail ? hour : 12,
-      birthMinute: showTimeDetail ? minute : 0,
+      birthHour: hour,
+      birthMinute: minute,
       utcOffsetHours: place.utcOffsetHours,
       placeName: place.name,
       latitude: place.latitude,
       longitude: place.longitude,
       isBirthTimeUnknown: false,
     }),
-    [year, month, day, hour, minute, place, showTimeDetail],
+    [year, month, day, hour, minute, place],
   );
 
   function startFortune() {
@@ -102,22 +101,18 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
             <DateField label="月" value={month} onChange={setMonth} min={1} max={12} />
             <DateField label="日" value={day} onChange={setDay} min={1} max={31} />
           </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
+            <DateField label="時" value={hour} onChange={setHour} min={0} max={23} />
+            <DateField label="分" value={minute} onChange={setMinute} min={0} max={59} />
+          </div>
+          <p className="caption" style={{ marginTop: 6 }}>
+            ※わからない場合は12:00のままでOK。ただし時刻が不確かだと、診断結果の場所が大きくズレることがあるよ。
+          </p>
 
           <div style={{ marginTop: 10 }}>
             <label className="field-label">出生地</label>
             <BirthPlaceSelect placeIndex={placeIndex} onChange={setPlaceIndex} />
           </div>
-
-          <button className="btn-plain" style={{ marginTop: 12, fontSize: "0.8rem" }} onClick={() => setShowTimeDetail((v) => !v)}>
-            {showTimeDetail ? "▲ 時刻を閉じる" : "▼ 生まれた時刻がわかる方はこちら（任意）"}
-          </button>
-          {showTimeDetail && (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
-              <DateField label="時" value={hour} onChange={setHour} min={0} max={23} />
-              <DateField label="分" value={minute} onChange={setMinute} min={0} max={59} />
-            </div>
-          )}
-          {!showTimeDetail && <p className="caption" style={{ marginTop: 8 }}>※時刻がわからなくても大丈夫。正午生まれとして診断するよ。</p>}
 
           <button className="btn btn-primary fortune-start-btn" onClick={startFortune} style={{ marginTop: 16, width: "100%" }}>
             🔮 診断する
