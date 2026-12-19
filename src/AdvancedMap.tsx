@@ -11,6 +11,9 @@ import { computeCrossingPoints, CrossingPoint, lineKey } from "./engine/crossing
 import { ALL_ASTRO_LINE_TYPES, ALL_PLANETS, AstroLineType, BirthProfile, CharacterPortrait, Planet } from "./model/models";
 import { PLANET_COLOR } from "./data/planetColor";
 import { TRAVEL_THEME_CATALOG, TravelTheme } from "./data/travelTheme";
+import { BirthPlaceSelect, ALL_BIRTH_PLACES } from "./components/BirthPlaceSelect";
+
+const TOKYO_PLACE_INDEX = ALL_BIRTH_PLACES.findIndex((p) => p.name === "東京都（東京）");
 
 function defaultLineKeys(): Set<string> {
   const defaults = [Planet.SUN, Planet.MOON, Planet.VENUS, Planet.MARS];
@@ -19,30 +22,15 @@ function defaultLineKeys(): Set<string> {
   return keys;
 }
 
-const TIMEZONES: { label: string; value: number }[] = [
-  { label: "UTC-12:00", value: -12 }, { label: "UTC-11:00", value: -11 }, { label: "UTC-10:00", value: -10 },
-  { label: "UTC-09:30", value: -9.5 }, { label: "UTC-09:00", value: -9 },
-  { label: "UTC-08:00（アメリカ太平洋）", value: -8 }, { label: "UTC-07:00（アメリカ山地）", value: -7 },
-  { label: "UTC-06:00（アメリカ中部）", value: -6 }, { label: "UTC-05:00（アメリカ東部）", value: -5 },
-  { label: "UTC-04:00", value: -4 }, { label: "UTC-03:30", value: -3.5 }, { label: "UTC-03:00（ブラジル）", value: -3 },
-  { label: "UTC-02:00", value: -2 }, { label: "UTC-01:00", value: -1 }, { label: "UTC+00:00（イギリス）", value: 0 },
-  { label: "UTC+01:00（ドイツ・フランス）", value: 1 }, { label: "UTC+02:00", value: 2 }, { label: "UTC+03:00", value: 3 },
-  { label: "UTC+03:30", value: 3.5 }, { label: "UTC+04:00", value: 4 }, { label: "UTC+04:30", value: 4.5 },
-  { label: "UTC+05:00", value: 5 }, { label: "UTC+05:30（インド）", value: 5.5 }, { label: "UTC+05:45", value: 5.75 },
-  { label: "UTC+06:00", value: 6 }, { label: "UTC+06:30", value: 6.5 }, { label: "UTC+07:00", value: 7 },
-  { label: "UTC+08:00（中国）", value: 8 }, { label: "UTC+09:00（日本・韓国）", value: 9 }, { label: "UTC+09:30", value: 9.5 },
-  { label: "UTC+10:00（オーストラリア東部）", value: 10 }, { label: "UTC+10:30", value: 10.5 }, { label: "UTC+11:00", value: 11 },
-  { label: "UTC+12:00（ニュージーランド）", value: 12 }, { label: "UTC+12:45", value: 12.75 }, { label: "UTC+13:00", value: 13 },
-  { label: "UTC+14:00", value: 14 },
-];
-
 function useBirthForm() {
   const [year, setYear] = useState(2000);
   const [month, setMonth] = useState(1);
   const [day, setDay] = useState(1);
   const [hour, setHour] = useState(12);
   const [minute, setMinute] = useState(0);
-  const [utcOffsetHours, setUtcOffsetHours] = useState(9);
+  const [placeIndex, setPlaceIndex] = useState(TOKYO_PLACE_INDEX);
+
+  const place = ALL_BIRTH_PLACES[placeIndex];
 
   const profile: BirthProfile = useMemo(
     () => ({
@@ -53,16 +41,16 @@ function useBirthForm() {
       day,
       birthHour: hour,
       birthMinute: minute,
-      utcOffsetHours,
-      placeName: "",
-      latitude: 0,
-      longitude: 0,
+      utcOffsetHours: place.utcOffsetHours,
+      placeName: place.name,
+      latitude: place.latitude,
+      longitude: place.longitude,
       isBirthTimeUnknown: false,
     }),
-    [year, month, day, hour, minute, utcOffsetHours],
+    [year, month, day, hour, minute, place],
   );
 
-  return { year, setYear, month, setMonth, day, setDay, hour, setHour, minute, setMinute, utcOffsetHours, setUtcOffsetHours, profile };
+  return { year, setYear, month, setMonth, day, setDay, hour, setHour, minute, setMinute, placeIndex, setPlaceIndex, profile };
 }
 
 export function AdvancedMap({ onBack }: { onBack: () => void }) {
@@ -129,7 +117,7 @@ export function AdvancedMap({ onBack }: { onBack: () => void }) {
           <PageHeader portrait={CharacterPortrait.SEBEK} title="あなたのパワースポット" />
           <p className="caption">
             生まれた瞬間の星の配置を、世界地図の上に線として描き出すよ。太陽・月・水星〜冥王星が、地球上のどこで南中・北中（MC/IC）するか、
-            どこで昇る・沈む（ASC/DSC）かを教えてくれる、アストロカートグラフィーっていう技法だよ。出生地の入力はいらなくて、生まれた日時だけでOK。
+            どこで昇る・沈む（ASC/DSC）かを教えてくれる、アストロカートグラフィーっていう技法だよ。生まれた日時と出生地を入力するだけで使えるよ。
           </p>
 
           <div className="antique-card">
@@ -143,16 +131,8 @@ export function AdvancedMap({ onBack }: { onBack: () => void }) {
               <NumberField label="分" value={form.minute} onChange={form.setMinute} min={0} max={59} />
             </div>
             <div style={{ marginTop: 10 }}>
-              <label className="field-label">タイムゾーン（生まれた場所の標準時）</label>
-              <select
-                value={form.utcOffsetHours}
-                onChange={(e) => form.setUtcOffsetHours(parseFloat(e.target.value))}
-                style={{ width: "100%", padding: "9px 8px", borderRadius: 8, border: "1px solid var(--card-border)", background: "var(--card)", color: "var(--ink)" }}
-              >
-                {TIMEZONES.map((tz) => (
-                  <option key={tz.value} value={tz.value}>{tz.label}</option>
-                ))}
-              </select>
+              <label className="field-label">出生地</label>
+              <BirthPlaceSelect placeIndex={form.placeIndex} onChange={form.setPlaceIndex} />
             </div>
             <p className="caption" style={{ marginTop: 8 }}>
               ※サマータイム（夏時間）は含まないよ。該当する地域・期間に生まれた人は、標準時から1時間引いた時刻を入力してね。

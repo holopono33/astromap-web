@@ -7,6 +7,9 @@ import { computeAstroMapLines } from "./engine/astroMapCalculator";
 import { bestPowerSpotForPlanet, PowerSpotResult } from "./engine/powerSpotPicker";
 import { ASTRO_LINE_TYPE_LABEL, BirthProfile, PLANET_GLYPH, PLANET_JAPANESE_NAME, Planet } from "./model/models";
 import { DESTINY_THEME_TAG, LINE_READING_DETAIL } from "./data/destinyCardContent";
+import { BirthPlaceSelect, ALL_BIRTH_PLACES } from "./components/BirthPlaceSelect";
+
+const TOKYO_PLACE_INDEX = ALL_BIRTH_PLACES.findIndex((p) => p.name === "東京都（東京）");
 
 type Phase = "input" | "shuffling" | "revealed";
 
@@ -21,11 +24,13 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
   const [day, setDay] = useState(1);
   const [hour, setHour] = useState(12);
   const [minute, setMinute] = useState(0);
-  const [utcOffsetHours, setUtcOffsetHours] = useState(9);
+  const [placeIndex, setPlaceIndex] = useState(TOKYO_PLACE_INDEX);
   const [showTimeDetail, setShowTimeDetail] = useState(false);
 
   const [phase, setPhase] = useState<Phase>("input");
   const [cards, setCards] = useState<DestinyCard[]>([]);
+
+  const place = ALL_BIRTH_PLACES[placeIndex];
 
   const profile: BirthProfile = useMemo(
     () => ({
@@ -36,13 +41,13 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
       day,
       birthHour: showTimeDetail ? hour : 12,
       birthMinute: showTimeDetail ? minute : 0,
-      utcOffsetHours,
-      placeName: "",
-      latitude: 0,
-      longitude: 0,
+      utcOffsetHours: place.utcOffsetHours,
+      placeName: place.name,
+      latitude: place.latitude,
+      longitude: place.longitude,
       isBirthTimeUnknown: false,
     }),
-    [year, month, day, hour, minute, utcOffsetHours, showTimeDetail],
+    [year, month, day, hour, minute, place, showTimeDetail],
   );
 
   function startFortune() {
@@ -98,28 +103,18 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
             <DateField label="日" value={day} onChange={setDay} min={1} max={31} />
           </div>
 
+          <div style={{ marginTop: 10 }}>
+            <label className="field-label">出生地</label>
+            <BirthPlaceSelect placeIndex={placeIndex} onChange={setPlaceIndex} />
+          </div>
+
           <button className="btn-plain" style={{ marginTop: 12, fontSize: "0.8rem" }} onClick={() => setShowTimeDetail((v) => !v)}>
-            {showTimeDetail ? "▲ 時刻を閉じる" : "▼ 生まれた時刻・タイムゾーンがわかる方はこちら（任意）"}
+            {showTimeDetail ? "▲ 時刻を閉じる" : "▼ 生まれた時刻がわかる方はこちら（任意）"}
           </button>
           {showTimeDetail && (
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.6fr", gap: 8, marginTop: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
               <DateField label="時" value={hour} onChange={setHour} min={0} max={23} />
               <DateField label="分" value={minute} onChange={setMinute} min={0} max={59} />
-              <div>
-                <label className="field-label">タイムゾーン</label>
-                <select
-                  value={utcOffsetHours}
-                  onChange={(e) => setUtcOffsetHours(parseFloat(e.target.value))}
-                  style={{ width: "100%", padding: "9px 8px", borderRadius: 8, border: "1px solid var(--card-border)", background: "var(--card)", color: "var(--ink)" }}
-                >
-                  <option value={9}>UTC+09:00（日本）</option>
-                  <option value={0}>UTC+00:00（イギリス）</option>
-                  <option value={-5}>UTC-05:00（アメリカ東部）</option>
-                  <option value={-8}>UTC-08:00（アメリカ太平洋）</option>
-                  <option value={8}>UTC+08:00（中国）</option>
-                  <option value={5.5}>UTC+05:30（インド）</option>
-                </select>
-              </div>
             </div>
           )}
           {!showTimeDetail && <p className="caption" style={{ marginTop: 8 }}>※時刻がわからなくても大丈夫。正午生まれとして診断するよ。</p>}
