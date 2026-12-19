@@ -267,21 +267,21 @@ button {
   margin: 0 auto;
 }
 
-.astro-explainer-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 0 1px rgba(212, 175, 90, 0.3);
-  flex-shrink: 0;
-}
-
 .astro-explainer-banner {
   width: 100%;
   border-radius: 12px;
   border: 1px solid var(--card-border);
   display: block;
+}
+
+.fortune-top-banner {
+  width: 100%;
+  max-width: 420px;
+  display: block;
+  margin: 0 auto;
+  border-radius: 14px;
+  border: 1px solid var(--card-border);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
 }
 
 .fortune-title {

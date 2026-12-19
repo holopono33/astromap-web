@@ -208,12 +208,7 @@ export function AdvancedMap({ onBack }: { onBack: () => void }) {
 
           {/* アストロカートグラフィーとは？ */}
           <div className="antique-card">
-            <button onClick={() => setIsDisclaimerExpanded((v) => !v)} style={{ all: "unset", cursor: "pointer", display: "flex", width: "100%", alignItems: "center", gap: 10 }}>
-              <img
-                src={`${import.meta.env.BASE_URL}content/astro-eye-icon.jpg`}
-                alt=""
-                className="astro-explainer-icon"
-              />
+            <button onClick={() => setIsDisclaimerExpanded((v) => !v)} style={{ all: "unset", cursor: "pointer", display: "flex", width: "100%", alignItems: "center" }}>
               <span style={{ fontFamily: "var(--font-serif)", fontWeight: 600, flex: 1 }}>アストロカートグラフィーとは？</span>
               <span className="gold-text">{isDisclaimerExpanded ? "▲" : "▼"}</span>
             </button>

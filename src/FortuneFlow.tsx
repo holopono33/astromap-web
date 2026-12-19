@@ -78,6 +78,11 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
   return (
     <div className="fortune-dark-stage">
     <div className="stack fortune-shell">
+      <img
+        src={`${import.meta.env.BASE_URL}content/astro-eye-banner.jpg`}
+        alt=""
+        className="fortune-top-banner"
+      />
       <div className="fortune-title">
         <p className="eyebrow">SLIME FORTUNE</p>
         <h1>パワースポット診断</h1>
