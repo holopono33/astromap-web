@@ -243,6 +243,12 @@ button {
   max-height: 100%;
   margin: 0 auto;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.fortune-shell::-webkit-scrollbar {
+  display: none;
 }
 
 /* ---- アストロマップ「あなたのパワースポット」（本格モード）：同じダーク×ゴールドだが通常スクロール ---- */
@@ -622,6 +628,12 @@ button {
   text-align: left;
   overflow-y: auto;
   gap: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.destiny-card-back::-webkit-scrollbar {
+  display: none;
 }
 
 .destiny-card-no {
