@@ -208,12 +208,22 @@ export function AdvancedMap({ onBack }: { onBack: () => void }) {
 
           {/* アストロカートグラフィーとは？ */}
           <div className="antique-card">
-            <button onClick={() => setIsDisclaimerExpanded((v) => !v)} style={{ all: "unset", cursor: "pointer", display: "flex", width: "100%", alignItems: "center" }}>
+            <button onClick={() => setIsDisclaimerExpanded((v) => !v)} style={{ all: "unset", cursor: "pointer", display: "flex", width: "100%", alignItems: "center", gap: 10 }}>
+              <img
+                src={`${import.meta.env.BASE_URL}content/astro-eye-icon.jpg`}
+                alt=""
+                className="astro-explainer-icon"
+              />
               <span style={{ fontFamily: "var(--font-serif)", fontWeight: 600, flex: 1 }}>アストロカートグラフィーとは？</span>
               <span className="gold-text">{isDisclaimerExpanded ? "▲" : "▼"}</span>
             </button>
             {isDisclaimerExpanded && (
               <div className="stack" style={{ marginTop: 8, gap: 8 }}>
+                <img
+                  src={`${import.meta.env.BASE_URL}content/astro-forest-banner.jpg`}
+                  alt=""
+                  className="astro-explainer-banner"
+                />
                 <p className="caption">
                   1970年代にアメリカの占星術師ジム・ルイスが考案した占星術の技法だよ。生まれた瞬間の天体配置をもとに、地球上のいろんな場所で天体が「昇る」「沈む」「南中する」「北中する」地点を線で結んで、地図に表したものだよ。線の通る土地では、その天体の性質が強まるって言われてるよ。
                 </p>

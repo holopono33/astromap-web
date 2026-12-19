@@ -51,7 +51,7 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
       const lines = computeAstroMapLines(profile);
       setCards(lines.map((line) => ({ planet: line.planet, spot: bestPowerSpotForPlanet(line) })));
       setPhase("revealed");
-    }, 1200);
+    }, 1800);
   }
 
   function reset() {
@@ -130,7 +130,7 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
           <div className="fortune-shuffle-portrait-wrap">
             <div className="fortune-shuffle-glow" />
             <img
-              src={`${import.meta.env.BASE_URL}content/share-slimes.jpg`}
+              src={`${import.meta.env.BASE_URL}content/shuffle-slimes.jpg`}
               alt=""
               className="fortune-shuffle-portrait"
             />
