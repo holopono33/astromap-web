@@ -321,17 +321,42 @@ button {
   padding: 48px 0;
 }
 
+.fortune-shuffle-portrait-wrap {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .fortune-shuffle-glow {
-  width: 84px;
-  height: 84px;
+  position: absolute;
+  inset: -16px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(179, 140, 66, 0.55), rgba(179, 140, 66, 0) 70%);
+  background: radial-gradient(circle, rgba(212, 175, 90, 0.55), rgba(212, 175, 90, 0) 70%);
   animation: fortune-pulse 1.1s ease-in-out infinite;
+}
+
+.fortune-shuffle-portrait {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 0 1px rgba(212, 175, 90, 0.3), 0 4px 18px rgba(0, 0, 0, 0.4);
+  animation: fortune-spin-slow 1.1s ease-in-out infinite;
 }
 
 @keyframes fortune-pulse {
   0%, 100% { transform: scale(0.85); opacity: 0.6; }
   50% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes fortune-spin-slow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
 }
 
 /* 占い結果カード */
@@ -439,7 +464,8 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .fortune-portrait-wrap .fortune-portrait,
   .fortune-sparkle,
-  .fortune-shuffle-glow {
+  .fortune-shuffle-glow,
+  .fortune-shuffle-portrait {
     animation: none !important;
   }
 }

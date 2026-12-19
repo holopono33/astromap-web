@@ -127,7 +127,14 @@ export function FortuneFlow({ onOpenAdvanced }: { onOpenAdvanced: () => void }) 
 
       {phase === "shuffling" && (
         <div className="fortune-shuffle">
-          <div className="fortune-shuffle-glow" />
+          <div className="fortune-shuffle-portrait-wrap">
+            <div className="fortune-shuffle-glow" />
+            <img
+              src={`${import.meta.env.BASE_URL}content/share-slimes.jpg`}
+              alt=""
+              className="fortune-shuffle-portrait"
+            />
+          </div>
           <p className="caption" style={{ marginTop: 14 }}>スライムたちが診断しているよ…</p>
         </div>
       )}
