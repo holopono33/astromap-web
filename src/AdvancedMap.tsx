@@ -1,6 +1,6 @@
 // アストロマップ単機能版。celestial-map-web の AstroMapScreen から、プロフィール管理機能を外し、
 // その場で生年月日時刻を入力するだけで使えるようにしたスタンドアロン版。
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "./components/PageHeader";
 import { WorldLineMap, MapLineSpec, MapMarkerSpec } from "./components/WorldLineMap";
 import { PlanetLineRow } from "./components/PlanetLineRow";
@@ -260,18 +260,36 @@ export function AdvancedMap({ onBack }: { onBack: () => void }) {
 }
 
 function NumberField({ label, value, onChange, min, max }: { label: string; value: number; onChange: (v: number) => void; min: number; max: number }) {
+  const [text, setText] = useState(String(value));
+
+  useEffect(() => {
+    setText(String(value));
+  }, [value]);
+
   return (
     <div>
       <label className="field-label">{label}</label>
       <input
         type="number"
         inputMode="numeric"
-        value={value}
+        value={text}
         min={min}
         max={max}
         onChange={(e) => {
-          const v = parseInt(e.target.value, 10);
+          const raw = e.target.value;
+          setText(raw);
+          const v = parseInt(raw, 10);
           if (!Number.isNaN(v)) onChange(v);
+        }}
+        onBlur={() => {
+          const v = parseInt(text, 10);
+          if (Number.isNaN(v)) {
+            setText(String(value));
+            return;
+          }
+          const clamped = Math.min(max, Math.max(min, v));
+          setText(String(clamped));
+          onChange(clamped);
         }}
         style={{ width: "100%", padding: "9px 8px", borderRadius: 8, border: "1px solid var(--card-border)", background: "var(--card)", color: "var(--ink)", fontVariantNumeric: "tabular-nums" }}
       />
